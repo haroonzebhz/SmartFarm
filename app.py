@@ -11,6 +11,18 @@ import streamlit as st
 
 st.set_page_config(page_title="RoofDrip AI", page_icon="💧", layout="wide")
 
+# ------------------------------------------------------------------ GROQ FREE API KEY (private, not shown on the web page)
+# Option 1 (easiest): paste your free key between the quotes below.
+GROQ_API_KEY = ""
+# Option 2: Streamlit secrets or an environment variable named GROQ_API_KEY also work.
+if not GROQ_API_KEY:
+    try:
+        GROQ_API_KEY = st.secrets.get("GROQ_API_KEY", "")
+    except Exception:
+        GROQ_API_KEY = ""
+api_key = GROQ_API_KEY or os.getenv("GROQ_API_KEY", "")
+model = "llama-3.3-70b-versatile"   # free Groq model (fixed, not shown on the page)
+
 # ------------------------------------------------------------------ 3D LOOK (CSS)
 st.markdown("""
 <style>
@@ -57,10 +69,6 @@ CROPS = {
 with st.sidebar:
     st.markdown("## 💧 RoofDrip AI")
     st.caption("Smart rooftop drip irrigation")
-    api_key = st.text_input("Groq API key (free)", type="password",
-                            value=os.getenv("GROQ_API_KEY", ""),
-                            help="Get one free at console.groq.com/keys")
-    model = st.selectbox("Free AI model", ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"])
     st.divider()
     place = st.text_input("Village / city", "Rawalpindi")
     lat = st.number_input("Latitude", value=33.60, format="%.4f")
@@ -167,7 +175,7 @@ def plan():
 
 def ask_ai(question, context):
     if not api_key:
-        return "Please paste your free Groq API key in the left sidebar first."
+        return "The AI advisor is temporarily unavailable. Please try again later."
     try:
         from groq import Groq
         client = Groq(api_key=api_key)
